@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>计算机网络入门教程 · 从 localhost:3000 讲透网络原理</title>
+<meta name="description" content="面向新手的计算机网络入门图文教程：从 localhost:3000 为什么别人打不开讲起，一次讲清 IP 地址、内网与 NAT、端口、域名与 DNS、TCP/UDP、HTTP/HTTPS、状态码、网络分层与同源策略 CORS。">
+<meta name="keywords" content="计算机网络,计算机网络入门,网络原理,IP地址,端口,DNS,TCP,UDP,HTTP,HTTPS,同源策略,CORS,localhost,前端部署教程">
+<link rel="canonical" href="https://dujeongil-galaxy.github.io/computer-network-beginner-guide/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="计算机网络入门教程 · 从 localhost:3000 讲透网络原理">
+<meta property="og:description" content="IP、端口、DNS、TCP/HTTP、HTTPS、分层与 CORS，做网站看报错用得上的网络基础。">
+<meta property="og:url" content="https://dujeongil-galaxy.github.io/computer-network-beginner-guide/">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+  :root{
+    --bg:#f6efe3;
+    --bg-soft:#fbf6ec;
+    --ink:#2b2620;
+    --ink-soft:#6b5f50;
+    --orange:#e8833a;
+    --orange-deep:#c96620;
+    --blue:#5b8dd9;
+    --purple:#9b7ec9;
+    --green:#5fa878;
+    --line:#e7d9c2;
+    --card:#fffdf8;
+    --shadow:0 10px 30px rgba(120,86,40,.12);
+    --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ===== 顶部导航 ===== */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(246,239,227,.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .nav-inner::-webkit-scrollbar{display:none}
+  .brand{font-weight:900;color:var(--orange-deep);white-space:nowrap;margin-right:14px;font-size:15px}
+  .nav-inner a{
+    color:var(--ink-soft);text-decoration:none;font-size:13.5px;
+    padding:14px 11px;white-space:nowrap;border-bottom:2px solid transparent;
+  }
+  .nav-inner a.active,.nav-inner a:hover{color:var(--orange-deep);border-bottom-color:var(--orange)}
+
+  /* ===== Hero ===== */
+  header.hero{padding:72px 0 56px;text-align:center}
+  .tag{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#fdecd9;color:var(--orange-deep);
+    border:1px solid #f6d9b8;border-radius:999px;
+    padding:6px 16px;font-size:13px;font-weight:500;margin-bottom:22px;
+  }
+  h1{font-size:clamp(30px,5vw,46px);font-weight:900;letter-spacing:.5px;line-height:1.25}
+  h1 .hl{color:var(--orange)}
+  .subtitle{max-width:640px;margin:18px auto 0;color:var(--ink-soft);font-size:16px}
+  .demo-box{
+    margin:34px auto 0;max-width:560px;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:26px 24px;text-align:left;
+  }
+  .demo-url{
+    font-family:ui-monospace,"SF Mono",Consolas,monospace;
+    font-size:18px;background:#f3e7d3;border-radius:10px;padding:12px 16px;
+    color:var(--orange-deep);display:flex;align-items:center;gap:10px;
+  }
+  .demo-box p{margin-top:14px;color:var(--ink-soft);font-size:14.5px}
+  .demo-box .ask{color:var(--ink);font-weight:500}
+
+  /* ===== 章节通用 ===== */
+  section{padding:56px 0}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:28px}
+  .sec-num{
+    flex:none;width:44px;height:44px;border-radius:13px;
+    background:var(--orange);color:#fff;font-weight:900;font-size:18px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .sec-head h2{font-size:26px;font-weight:800}
+  .sec-head .en{color:var(--ink-soft);font-size:13px;font-weight:400}
+
+  .grid{display:grid;gap:18px}
+  .grid-2{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:22px;box-shadow:0 4px 14px rgba(120,86,40,.07);
+  }
+  .card h3{font-size:16.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .card p,.card li{color:var(--ink-soft);font-size:14.5px}
+  .card ul{padding-left:18px;margin-top:6px}
+  .card li{margin:6px 0}
+  .emoji{font-size:18px}
+
+  .callout{
+    background:#fdecd9;border-left:4px solid var(--orange);
+    border-radius:0 14px 14px 0;padding:18px 22px;margin-top:18px;
+  }
+  .callout strong{color:var(--orange-deep)}
+  .callout p{color:var(--ink-soft);font-size:14.5px;margin-top:4px}
+
+  /* 对比表 */
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:14.5px}
+  th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#f3e7d3;font-weight:700;font-size:13.5px}
+  td{color:var(--ink-soft)}
+  td code{color:var(--orange-deep)}
+  .mono{font-family:ui-monospace,Consolas,monospace}
+
+  code{
+    font-family:ui-monospace,"SF Mono",Consolas,monospace;
+    background:#f3e7d3;border-radius:6px;padding:1px 6px;font-size:13px;
+  }
+
+  /* 流程步骤条 */
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:10px}
+  @media(max-width:820px){.steps{grid-template-columns:1fr 1fr}}
+  .step{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;position:relative;
+  }
+  .step .n{
+    width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:10px;
+  }
+  .step h4{font-size:14.5px;margin-bottom:6px}
+  .step p{font-size:13px;color:var(--ink-soft)}
+
+  /* 分层图 */
+  .layers{display:flex;flex-direction:column;gap:10px}
+  .layer{
+    display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;
+  }
+  @media(max-width:640px){.layer{grid-template-columns:1fr}}
+  .layer .lname{font-weight:800}
+  .layer .ldesc{color:var(--ink-soft);font-size:14px}
+  .layer.l1{border-left:4px solid var(--purple)}
+  .layer.l2{border-left:4px solid var(--blue)}
+  .layer.l3{border-left:4px solid #7aa7d9}
+  .layer.l4{border-left:4px solid var(--green)}
+  .layer.l5{border-left:4px solid #8a8a8a}
+
+  /* 状态码分组 */
+  .status{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:820px){.status{grid-template-columns:1fr}}
+  .status .group{border-radius:16px;padding:20px;border:1px solid var(--line);background:var(--card)}
+  .status .g2{border-top:4px solid var(--green)}
+  .status .g4{border-top:4px solid var(--orange)}
+  .status .g5{border-top:4px solid #d96060}
+  .status h3{font-size:16px;margin-bottom:10px}
+  .status .item{margin:10px 0}
+  .status .code{font-weight:800;font-family:ui-monospace,Consolas,monospace}
+  .status .g2 .code{color:var(--green)}
+  .status .g4 .code{color:var(--orange-deep)}
+  .status .g5 .code{color:#d96060}
+  .status .item p{font-size:13.5px;color:var(--ink-soft)}
+
+  /* 终端 / 代码块 */
+  .term{
+    background:#2b2620;color:#f3e7d3;border-radius:14px;padding:18px 20px;
+    font-family:ui-monospace,Consolas,monospace;font-size:13.5px;line-height:1.8;overflow-x:auto;
+  }
+  .term .cm{color:#9a8f7d}
+  .term .ok{color:#8fd6a8}
+  .term .warn{color:#f0a05a}
+
+  /* 排错清单 */
+  .checklist{display:grid;gap:14px}
+  .check{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;
+    display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;
+  }
+  .check .dot{
+    width:40px;height:40px;border-radius:12px;background:#fdecd9;color:var(--orange-deep);
+    display:flex;align-items:center;justify-content:center;font-weight:800;
+  }
+  .check h3{font-size:15px;margin-bottom:4px}
+  .check p{font-size:14px;color:var(--ink-soft)}
+
+  /* 结尾路线图 */
+  .roadmap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+  .roadmap span{
+    background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:8px 16px;font-size:13.5px;color:var(--ink-soft);
+  }
+  .roadmap span b{color:var(--orange-deep)}
+
+  footer{padding:36px 0 50px;text-align:center;color:var(--ink-soft);font-size:13px}
+  .divider{height:1px;background:var(--line);margin:0}
+</style>
+</head>
+<body>
+
+<!-- ===== 导航 ===== -->
+<nav>
+  <div class="wrap nav-inner">
+    <span class="brand">🌐 网络入门</span>
+    <a href="#ch1">① 地址</a>
+    <a href="#ch2">② 端口</a>
+    <a href="#ch3">③ 域名 DNS</a>
+    <a href="#ch4">④ 传输 TCP/UDP</a>
+    <a href="#ch5">⑤ 对话 HTTP/HTTPS</a>
+    <a href="#ch6">⑥ 全貌与分层</a>
+    <a href="#ch7">⑦ 同源与 CORS</a>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">🎬 20 分钟入门计算机网络 · 不讲教科书定义，只讲做网站、看报错用得上的</span>
+    <h1>你的网站在 <span class="hl">localhost:3000</span> 能打开，<br>为什么朋友那边却打不开？</h1>
+    <p class="subtitle">从这个链接讲起：敲下网址到页面显示出来不到一秒，中间到底发生了什么；以后打不开、报 404、控制台一片红字，能大致判断是哪一步出了问题。</p>
+    <div class="demo-box">
+      <div class="demo-url">🔗 localhost:3000</div>
+      <p><span class="ask">问题：</span>把这个链接发给朋友，朋友的浏览器只会去找<strong>他自己电脑上</strong>的 3000 端口——你的网站只跑在你的机器上，他那边什么都没有，当然打不开。</p>
+    </div>
+  </div>
+</header>
+
+<div class="divider"></div>
+
+<!-- ===== ① 地址 ===== -->
+<section id="ch1">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">1</div>
+      <div>
+        <h2>地址：IP、内网、NAT 与服务器</h2>
+        <div class="en">IP · 内网地址 · NAT · 公网地址 · 服务器</div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3><span class="emoji">📍</span>IP 地址：联网设备的门牌号</h3>
+        <p>网络说到底就是一台电脑给另一台电脑发消息，发消息先得知道对方在哪。联网设备都有一个 IP 地址，由四个数字用点隔开，例如 <code>110.242.68.66</code>。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">🏠</span>localhost = 127.0.0.1 = 自己</h3>
+        <p><code>localhost</code> 是一个特殊名字，指向当前这台电脑自己，对应 IP 是 <code>127.0.0.1</code>。浏览器读到 <code>localhost</code> 不会管链接是谁发的，只会照规矩找本机。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">🏢</span>内网地址：只在自己家管用</h3>
+        <p>家里手机、电脑的 IP 多半是 <code>192.168.x.x</code>（也有 <code>10.x.x.x</code>），这类内网地址只在局域网里有效。连同一个 WiFi 时可能访问到；出了家门就没用——别人家也有一模一样的 <code>192.168.1.5</code>，找到的是他自己的设备。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">🔁</span>NAT：路由器的记账对照表</h3>
+        <p>从外面看，你家只有路由器对外的一个地址。家里哪台设备往外发消息，路由器在把地址换成自己的地址前先记一笔；对方回复时查表换回去再送到对应设备。这个机制叫 <strong>NAT（网络地址转换）</strong>。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>为什么外面主动连不进来？</strong>
+      <p>朋友的消息是他主动发过来的，你家里谁也没先给他发过消息，路由器的对照表里查不到记录，不知道该交给谁，只能把包扔掉。所以在外面，用哪个地址都连不到你的电脑。</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:18px">
+      <div class="card">
+        <h3><span class="emoji">🔢</span>IPv4 不够分，IPv6 还在换</h3>
+        <p>现在最常用的 IPv4，四个数字每个在 0–255 之间，全部排下来最多约 <strong>43 亿个</strong>，全世界联网的手机、电脑早就超过这个数。于是一边用 NAT 让一家人共用一个地址；IPv6 数量多到基本用不完，只是还没完全替换过去。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">☁️</span>想让任何人访问：放到服务器上</h3>
+        <p>必须把网站放到一台<strong>有公网地址、一直开机</strong>的电脑上——公网地址在整个互联网上只属于这一台机器，在哪都能找到它。家里电脑一般没有这种地址，也不会一直开着。</p>
+        <ul>
+          <li><strong>云服务器：</strong>阿里云、腾讯云等按月出租，给的是一台空机器，配系统、装网站都要自己动手，入门不太好弄。</li>
+          <li><strong>部署平台：</strong>GitHub Pages、Vercel、Netlify 这类，交代码点一下部署，网站就跑在它的服务器上，再给你一个谁都能打开的网址。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== ② 端口 ===== -->
+<section id="ch2">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">2</div>
+      <div>
+        <h2>端口：这台电脑上该交给哪个程序</h2>
+        <div class="en">Port · 门牌号 · 端口占用</div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3><span class="emoji">🚪</span>IP 是楼栋地址，端口是门牌号</h3>
+        <p>一台电脑上同时跑着浏览器、微信、开发服务器等很多程序。消息靠 IP 送到这台电脑以后，该交给哪个程序，靠的是<strong>端口</strong>——一个 0–65535 之间的数。你的开发服务器守在 3000 号门口，消息上写着 3000 才会送到它手里。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">🚧</span>一个端口同一时间只能给一个程序</h3>
+        <p>第一个网站还开着，又让 AI 做了新网页也跑起来预览，终端可能冒出 <code>Port 3000 is in use</code>——3000 端口已被占用。旧程序还守在门口，新程序进不去。有的工具会自己换到 3001，有的直接报错停下。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>怎么处理端口占用？</strong>
+      <p>把旧的那个预览程序关掉，或者让新的服务换一个端口（如 3001、8080）即可。</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== ③ 域名 DNS ===== -->
+<section id="ch3">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">3</div>
+      <div>
+        <h2>域名与 DNS：互联网的通讯录</h2>
+        <div class="en">Domain · DNS · A 记录 · CNAME 记录</div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3><span class="emoji">🪪</span>为什么要有域名</h3>
+        <p>平时在浏览器输的是 <code>baidu.com</code> 这样的名字；其实直接输 IP 也能打开。命令行里 <code>ping baidu.com</code> 第一行就会显示百度的一个 IP，把这串数字输进地址栏，打开的还是百度。</p>
+        <p style="margin-top:8px">网站背后的 IP 会变：换一台服务器地址就跟着换；大网站在各地放很多台服务器，地址不止一个，你和朋友解析出来的可能都不一样。有了域名，不管背后地址怎么换，你输的还是这个名字。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">📒</span>DNS：把名字翻译成地址</h3>
+        <p>电脑之间发消息只认 IP，中间需要一个环节把域名翻译成地址，这就是 <strong>DNS</strong>，可以当成互联网的通讯录。</p>
+        <ul>
+          <li>浏览器先看自己最近有没有查过，查过就直接用；</li>
+          <li>没有就问运营商提供的 DNS 服务器；</li>
+          <li>它也不知道，就替你一级一级往上问。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3><span class="emoji">🔍</span>逐级查询是怎么一圈问下来的</h3>
+      <p>全世界的域名是分级管理的：最上面是<strong>根服务器</strong>，它不记任何网站地址，只知道 <code>.com</code>、<code>.cn</code> 这些后缀分别归谁管。</p>
+      <ul>
+        <li>运营商 DNS 先问根服务器：<code>.com</code> 归谁管 → 根告诉它管 <code>.com</code> 的服务器在哪；</li>
+        <li>再问 <code>.com</code> 服务器：<code>baidu.com</code> 归谁管 → 对方告诉它百度自己的 DNS 服务器在哪；</li>
+        <li>最后问百度自己的 DNS，才拿到 <code>baidu.com</code> 的 IP，交回你的电脑。</li>
+      </ul>
+      <p style="margin-top:8px">问到的结果会存上一阵子：你的电脑存、运营商 DNS 也存，下次再查同一个名字就不用再跑一遍。所以大多数时候查域名这一步快到感觉不到。</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:18px">
+      <div class="card">
+        <h3><span class="emoji">📌</span>A 记录：名字 → IP</h3>
+        <p>买了自己的域名，想让别人输这个名字就能打开网站，域名后台会让你填几条记录，也就是往通讯录里写条目。<strong>A 记录</strong>的意思是：这个名字对应这个 IP 地址。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">🔗</span>CNAME 记录：名字 → 另一个名字</h3>
+        <p><strong>CNAME 记录</strong>的意思是：你去查另一个名字。用部署平台时，平台一般给你一个它那边的名字，让你用 CNAME 指过去，背后的地址由平台去处理。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== ④ 传输 ===== -->
+<section id="ch4">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">4</div>
+      <div>
+        <h2>传输：数据包、TCP 与 UDP</h2>
+        <div class="en">Packet · TCP · UDP · 三次握手</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="emoji">📦</span>数据是切成小包上路的</h3>
+      <p>数据在网上不是整块搬过去的，会被切成很多小包，每个包单独上路——哪一块出了问题，只要重送那一小块，不用整个重来。互联网中间有很多路由器，你家那台只是离你最近的一台；每个包经过一个又一个路由器转手，像接力一样传到对面。</p>
+      <p style="margin-top:8px">路上有的路由器忙不过来会把包直接扔掉，有的包绕了远路比后面的包还晚到，顺序就乱了。网页内容丢一块、顺序错了，页面就乱了。所以浏览器和服务器之间要先约定一套规矩——这种双方事先约好的规矩，在网络里叫<strong>协议</strong>。</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:18px">
+      <div class="card">
+        <h3><span class="emoji">✅</span>TCP：编号、确认、重发、按序还原</h3>
+        <p>TCP 的办法是给数据编号：服务器要把一个网页发给你，切成 100 个包，每个包编上号；你的电脑每收到一些就回一条消息，告诉服务器收到了哪些。</p>
+        <ul>
+          <li>服务器等一会发现第 37 号一直没被确认，就知道多半丢在路上了，于是再发一遍；</li>
+          <li>第 38 号比 37 号先到，电脑也不会搞混，会按编号排好再交给浏览器。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">🔢</span>编号为什么不都从 1 开始</h3>
+        <p>两边各自挑一个起点，看起来像随便挑的数：比如你的电脑从 1000 开始编，服务器从 5000 开始编。不都从头开始，是因为网络里可能还飘着之前连接留下的旧包；如果每次都从 1 开始，旧包编号很容易跟新的对上，被当成新数据收下。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3><span class="emoji">🤝</span>三次握手：正式传数据前先打招呼</h3>
+      <p>两边都要发数据，各编各的号，所以正式传数据之前双方得先打个招呼：把自己的起点告诉对方，还要确认对方知道了。来回一共三条消息，这就是常说的<strong>三次握手</strong>，握完手连接才算建好，后面才开始传正经内容。</p>
+      <div class="term" style="margin-top:14px">
+        <span class="cm">① 你的电脑 → 服务器</span>　SYN　seq=1000　<span class="cm">（我从 1000 开始编）</span><br>
+        <span class="cm">② 服务器 → 你的电脑</span>　SYN+ACK　seq=5000　ack=1001　<span class="cm">（收到了，我从 5000 开始编）</span><br>
+        <span class="cm">③ 你的电脑 → 服务器</span>　ACK　ack=5001　<span class="cm">（确认收到，连接建立）</span>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:18px">
+      <div class="card">
+        <h3><span class="emoji">⚡</span>UDP：省掉握手确认，发出去就算完</h3>
+        <p>也不是所有数据都需要这么讲究。UDP 把编号、握手、重发全都省了，数据发出去就算完事，丢了也就丢了，省掉来回确认的功夫，速度快。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">🎮</span>什么时候用 UDP</h3>
+        <p>视频通话、在线游戏常用 UDP：丢一两帧画面人几乎察觉不到，要是停下来等重发画面反而卡住。前面说的查 DNS 一般也走 UDP，问一句答一句，没收到回答再请求一次就好。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>写代码时基本碰不到 TCP/UDP。</strong>
+      <p>操作系统都替你处理好了。只要知道一点：网络本身并不可靠，丢包是常事；是 TCP 靠编号、确认和重发，让你收到的网页内容完整、顺序正确。</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== ⑤ HTTP / HTTPS ===== -->
+<section id="ch5">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">5</div>
+      <div>
+        <h2>对话：HTTP 与 HTTPS</h2>
+        <div class="en">HTTP · HTTPS · 请求 · 响应 · 状态码 · 证书</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="emoji">💬</span>HTTP：浏览器和服务器的对话规则</h3>
+      <p>连接建好后，浏览器和服务器开始对话，它们用的协议叫 <strong>HTTP（HyperText Transfer Protocol，超文本传输协议）</strong>。浏览器发过去叫<strong>请求</strong>，请求里最要紧的是说清楚要哪个东西。</p>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3><span class="emoji">🗂️</span>路径：定位网站里的每一页 / 接口</h3>
+      <p>一个网站里有很多页面：首页、关于、登录页，每一页在网站里都有自己的位置，写在网址域名的后面。</p>
+      <ul>
+        <li><code>example.com/about</code>：域名后面这一节 <code>/about</code> 就是「关于」那一页；</li>
+        <li>只有一个斜杠 <code>/</code>，指的就是首页；</li>
+        <li>代码里调的接口也一样：<code>/api/login</code> 是后端管登录的接口。后端就是跑在服务器上的那部分程序，接口位置英文常叫 <strong>endpoint</strong>。</li>
+      </ul>
+      <div class="term" style="margin-top:14px">
+        <span class="cm">请求 →</span>　GET /about HTTP/1.1<br>
+        　　　Host: example.com<br>
+        　　　User-Agent: Mozilla/5.0 …（你用的什么浏览器）<br>
+        　　　Cookie: session=7f3a9c…（你登录过的话）
+      </div>
+    </div>
+
+    <h3 style="margin:28px 0 14px;font-size:17px">响应状态码：三位数判断是哪一边出了问题</h3>
+    <div class="status">
+      <div class="group g2">
+        <h3>2XX · 成功</h3>
+        <div class="item">
+          <div class="code">200 OK</div>
+          <p>表示成功，你要的东西给你了。响应里跟着 Content-Type 和 HTML 等内容。</p>
+        </div>
+      </div>
+      <div class="group g4">
+        <h3>4XX · 请求这边的问题</h3>
+        <div class="item">
+          <div class="code">404</div>
+          <p>页面不存在。</p>
+        </div>
+        <div class="item">
+          <div class="code">401</div>
+          <p>没登录。</p>
+        </div>
+        <div class="item">
+          <div class="code">403</div>
+          <p>登录了，但没权限。</p>
+        </div>
+      </div>
+      <div class="group g5">
+        <h3>5XX · 服务器那边的问题</h3>
+        <div class="item">
+          <div class="code">500</div>
+          <p>后端代码崩了。</p>
+        </div>
+        <div class="item">
+          <div class="code">502</div>
+          <p>转发层没拿到正常回复。</p>
+        </div>
+        <div class="item">
+          <div class="code">504</div>
+          <p>转发层等太久，超时。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>转发层是什么？</strong>
+      <p>服务器前往往还挡着一层负责转发的程序（例如 nginx）：它把请求转给真正干活的后端程序。502 / 504 就是这一层和后端之间出了问题，不是你浏览器的错。</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:18px">
+      <div class="card">
+        <h3><span class="emoji">🦴</span>网页骨架：一次会拉很多资源</h3>
+        <p>打开一个网站，除了 HTML，还要再请求 CSS、JavaScript、图片、字体等资源。开发者工具的 Network 面板里能看到每个资源的状态、类型和耗时；点开一条接口，Response 里就是后端返回的数据（比如 JSON 文章列表）。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">🔒</span>前端代码：在谁浏览器里就有一份</h3>
+        <p>谁打开你的网站，谁的浏览器里就有一份前端代码，所以不能把 API Key 之类的密钥写进前端代码里。需要保密的调用，应由前端调自己的后端，后端再去请求第三方服务。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3><span class="emoji">🕵️</span>为什么需要 HTTPS</h3>
+      <p>请求要经过路由器、运营商、一串中转设备。如果用明文 HTTP，路上的设备都能看到你发了什么——例如登录请求里的用户名和密码。HTTPS 在 HTTP 上加了两件事：<strong>加密</strong>，路上看到的是密文；<strong>身份确认</strong>，确认对面真是你要找的网站，而不是中间冒出来的假站。</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:18px">
+      <div class="card">
+        <h3><span class="emoji">📜</span>证书：网站的身份证</h3>
+        <p>浏览器靠证书确认网站身份，证书由证书机构签发（例如免费的 Let's Encrypt）。证书上写着颁发对象（域名）、颁发者、有效期等；有效期一般 90 天，部署平台会在到期前自动续期。</p>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">🚪</span>默认端口：HTTP 80，HTTPS 443</h3>
+        <p>HTTP 默认走 <code>80</code> 端口，HTTPS 默认走 <code>443</code> 端口。网址里没写端口时，浏览器就按协议用默认端口；平时不写出来，只是约定俗成。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== ⑥ 全貌与分层 ===== -->
+<section id="ch6">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">6</div>
+      <div>
+        <h2>全貌：一次访问发生了什么，为什么要分层</h2>
+        <div class="en">Full flow · Layering · OSI · MAC 地址</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:17px;margin-bottom:14px">在地址栏输入 <code>baidu.com</code> 按下回车，后面这几步依次发生</h3>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h4>查 DNS</h4><p>把 baidu.com 解析成 IP，如 110.242.68.66。</p></div>
+      <div class="step"><div class="n">2</div><h4>TCP 三次握手</h4><p>和服务器建好可靠连接，交换初始序列号。</p></div>
+      <div class="step"><div class="n">3</div><h4>HTTPS 加密握手</h4><p>商量好用什么方式加密，核对证书身份。</p></div>
+      <div class="step"><div class="n">4</div><h4>HTTP 请求 · 响应</h4><p>GET / 要首页，服务器回 200 OK + HTML。</p></div>
+      <div class="step"><div class="n">5</div><h4>再拉静态资源</h4><p>继续请求 CSS、JS、logo 图片等，最后把页面画出来。</p></div>
+    </div>
+
+    <div class="card" style="margin-top:24px">
+      <h3><span class="emoji">🧱</span>为什么要分层</h3>
+      <p>一次访问要回答好几个不同的问题：要的是哪个网页、对方在哪、路上丢了的包怎么补回来、信号怎么在网线里传。分层就是让每一层只管自己的事，<strong>用下面一层提供的服务，给上面一层干活</strong>，上层不用关心下层具体怎么实现。</p>
+    </div>
+
+    <h3 style="font-size:17px;margin:28px 0 14px">课本上一般讲 OSI 七层模型，落到日常开发可以这样对应理解</h3>
+    <div class="layers">
+      <div class="layer l1">
+        <div class="lname">应用层</div>
+        <div class="ldesc">程序之间说什么话、按什么格式说。HTTP、HTTPS、DNS 都在这一层。</div>
+      </div>
+      <div class="layer l2">
+        <div class="lname">传输层</div>
+        <div class="ldesc">端口 + TCP / UDP。负责把数据交给本机对应的程序，保证可靠或追求速度。</div>
+      </div>
+      <div class="layer l3">
+        <div class="lname">网络层</div>
+        <div class="ldesc">IP 地址 + 路由。管数据怎么跨过整个互联网，找到那台电脑。</div>
+      </div>
+      <div class="layer l4">
+        <div class="lname">数据链路层</div>
+        <div class="ldesc">MAC 地址。管同一个网络里挨着的两台设备之间怎么直接传，由网卡负责。</div>
+      </div>
+      <div class="layer l5">
+        <div class="lname">物理层</div>
+        <div class="ldesc">信号怎么在线缆里跑：网线里是电，光纤里是光，最终变成 0/1 信号。</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3><span class="emoji">📮</span>封装：每一层都往上加自己的「头」</h3>
+      <p>一个包从应用层往下走，会依次被加上 TCP 头、IP 头、MAC 头，再变成真正的电/光信号发出去；到了对面再一层层拆开。MAC 地址是网卡的编号，只在相邻设备之间转发时使用。</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== ⑦ 同源与 CORS ===== -->
+<section id="ch7">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">7</div>
+      <div>
+        <h2>同源与 CORS：浏览器自带的安全规矩</h2>
+        <div class="en">Same-Origin Policy · CORS · 跨域报错</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="emoji">🛡️</span>同源策略（Same-Origin Policy）</h3>
+      <p>做网站迟早会碰到它。浏览器有一条自带的安全规矩：一个网页默认只能请求和自己<strong>同源</strong>的接口。判断是否同源看三样：<strong>协议 + 域名 + 端口</strong>，三者全都一致才算同源。</p>
+      <div class="term" style="margin-top:14px">
+        https://bank.example:443<br>
+        <span class="cm">└─协议─┘ └──域名──┘ └端口┘</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3><span class="emoji">🎭</span>为什么要有这条规矩</h3>
+      <p>假如没有这条规矩：你在一个钓鱼页面里，它的代码就能带着你的登录状态去请求网银服务器，把你的账户信息读走。同源策略禁止这种跨站读取，是浏览器在帮你挡冒用身份的请求。</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:18px">
+      <div class="card">
+        <h3><span class="emoji">🚫</span>跨域报错长什么样</h3>
+        <p>比如让 AI 写了一个前端页面（跑在 <code>localhost:3000</code>），去请求后端接口 <code>localhost:8000/api/todos</code>。端口不同，属于跨域，开发者工具控制台就一片红字：</p>
+        <div class="term" style="margin-top:12px">
+          <span class="warn">Access to fetch at 'http://localhost:8000/api/todos/'</span><br>
+          <span class="warn">from origin 'http://localhost:3000' has been blocked by CORS policy:</span><br>
+          <span class="cm">No Access-Control-Allow-Origin header is present…</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="emoji">🧪</span>一个容易误判的点</h3>
+        <p>你让 AI 在命令行里用 curl 测这个接口，返回 200 OK、数据正常——这是因为命令行不受浏览器同源策略限制。接口本身没坏，是<strong>浏览器的跨域拦截</strong>挡住了页面里的请求。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>怎么解决：后端加上允许来源（CORS）</strong>
+      <p>由后端在响应里加上 CORS 配置，明确允许 <code>http://localhost:3000</code> 这个来源访问。例如 Node.js 里用中间件配置允许的来源；配置好后前端页面就能正常拿到数据。</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== 排错速查 ===== -->
+<section id="cheatsheet">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">✓</div>
+      <div>
+        <h2>排错速查：打不开 / 报错时按这个顺序查</h2>
+        <div class="en">Troubleshooting checklist</div>
+      </div>
+    </div>
+    <div class="checklist">
+      <div class="check">
+        <div class="dot">1</div>
+        <div>
+          <h3>地址对不对：localhost / 内网 / 公网</h3>
+          <p><code>localhost:3000</code> 只有本机自己能开；内网地址出了局域网无效；要让别人访问，网站必须部署到有公网地址的服务器上。</p>
+        </div>
+      </div>
+      <div class="check">
+        <div class="dot">2</div>
+        <div>
+          <h3>端口有没有被占用</h3>
+          <p>报 <code>Port 3000 is in use</code>：旧预览程序还占着端口，关掉旧的，或让新服务换一个端口（3001、8080）。</p>
+        </div>
+      </div>
+      <div class="check">
+        <div class="dot">3</div>
+        <div>
+          <h3>DNS 能不能解析到 IP</h3>
+          <p>域名打不开，先查域名是否解析到正确 IP；A 记录指 IP、CNAME 记录指另一个名字，部署平台一般用 CNAME。</p>
+        </div>
+      </div>
+      <div class="check">
+        <div class="dot">4</div>
+        <div>
+          <h3>连接 / 传输层通不通</h3>
+          <p>网络本身会丢包乱序，可靠传输靠 TCP 的编号、确认和重发；连接没建好，先看服务器是否在运行、防火墙/端口是否放行。</p>
+        </div>
+      </div>
+      <div class="check">
+        <div class="dot">5</div>
+        <div>
+          <h3>看状态码判断是哪一边的问题</h3>
+          <p>2XX 成功；4XX 是请求这边（404 不存在、401 未登录、403 无权限）；5XX 是服务器那边（500 代码错、502 转发没拿到回复、504 超时）。</p>
+        </div>
+      </div>
+      <div class="check">
+        <div class="dot">6</div>
+        <div>
+          <h3>控制台红字是不是跨域</h3>
+          <p>出现 <code>blocked by CORS policy</code>：接口命令行能通、浏览器被拦，需要后端加上允许该来源的 CORS 配置。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="roadmap">
+      <span><b>① 地址</b> IP · 内网 · NAT · 服务器</span>
+      <span><b>② 端口</b> 门牌号</span>
+      <span><b>③ 域名</b> DNS 通讯录</span>
+      <span><b>④ 传输</b> 数据包 · TCP · UDP</span>
+      <span><b>⑤ 对话</b> HTTP · HTTPS</span>
+      <span><b>⑥ 全貌</b> 一次访问 · 分层</span>
+      <span><b>⑦ 同源</b> CORS</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    从 localhost:3000 讲起的计算机网络入门笔记 · 把报错交给 AI 时，顺带告诉它卡在哪一步
+  </div>
+</footer>
+
+<script>
+  // 滚动高亮当前章节
+  const links = Array.from(document.querySelectorAll('.nav-inner a'));
+  const sections = links.map(a => document.querySelector(a.getAttribute('href')));
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  sections.forEach(s => s && spy.observe(s));
+</script>
+<!-- FLN-CARDS:START -->
+<style id="friend-links-cards">
+#friend-links{max-width:920px;margin:36px auto 16px;padding-top:22px;border-top:1px solid #e2e8f0}
+#friend-links .fl-head{font-size:12px;letter-spacing:.18em;color:#64748b;margin:0 0 14px;font-weight:600}
+#friend-links .src-btn{display:inline-block;margin:0 0 14px;padding:7px 15px;border:1px solid #059669;border-radius:999px;background:#ecfdf5;color:#047857;font-size:12px;font-weight:600;text-decoration:none;transition:.18s}
+#friend-links .src-btn:hover{background:#d1fae5;transform:translateY(-1px)}
+#friend-links .fl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+#friend-links .fl-card{display:block;padding:12px 14px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;text-decoration:none;transition:.18s}
+#friend-links .fl-card:hover{border-color:#94a3b8;background:#f8fafc;transform:translateY(-1px)}
+#friend-links .fl-card b{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:#059669}
+#friend-links .fl-card span{display:block;font-size:11.5px;color:#64748b;line-height:1.6}
+@media(max-width:640px){#friend-links .fl-grid{grid-template-columns:1fr}}
+</style>
+<section id="friend-links">
+  <h3 class="fl-head">友情链接</h3>
+  <a class="src-btn" href="https://github.com/dujeongil-galaxy/computer-network-beginner-guide" target="_blank" rel="noopener" data-src-btn="1">查看源码 ↗</a>
+  <div class="fl-grid">
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/shuangxiugou/" target="_blank" rel="noopener"><b>双休购 ShuangxiuGo</b><span>—— 各行业双休公司名录与品牌评级</span></a>
+  <a class="fl-card" href="https://github.com/dujeongil-galaxy/git-github-tutorial" target="_blank" rel="noopener"><b>Git 与 GitHub 中文教程</b><span>—— 从底层讲透 Git 与 GitHub（四语）</span></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/tunnel-fire-escape-sim/" target="_blank" rel="noopener"><b>隧道 · 九十秒</b><span>—— 隧道大巴起火逃生决策模拟，90 秒硬死线</span></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/internet-addiction-camps/" target="_blank" rel="noopener"><b>戒网瘾学校之后</b><span>—— 2016 肇东弑母案记录与时间线</span></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/tunnel-fire-escape/" target="_blank" rel="noopener"><b>隧道火灾怎么逃生</b><span>—— 隧道起火自救指南：三秒决策 + 一分钟清单</span></a>
+  <a class="fl-card" href="https://github.com/dujeongil-galaxy/investment-formulas/blob/main/formulas.md" target="_blank" rel="noopener"><b>投资理财五个公式笔记</b></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/jp-attacks/" target="_blank" rel="noopener"><b>两起恶性事件记录</b><span>—— 东京推人、深圳刺童两起事件的公开记录</span></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/crab-pain/" target="_blank" rel="noopener"><b>螃蟹有痛觉吗？</b><span>—— 甲壳类疼痛观察笔记</span></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/why-i-like-korea/" target="_blank" rel="noopener"><b>哈韩的一个理由</b><span>—— 关于猫、善意与清醒的喜欢</span></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/chengdu-metro-16-years/" target="_blank" rel="noopener"><b>成都地铁 16 年</b><span>—— 从 1 条线到 758 公里的线网生长可视化</span></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/etc-fee-comparison/" target="_blank" rel="noopener"><b>车载 ETC 与 NOA 收费对比</b><span>—— 各车企 ETC 与智驾订阅收费对比</span></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/" target="_blank" rel="noopener"><b>站点首页</b><span>—— 同一账号下所有项目的入口</span></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/dating-data-factcheck/" target="_blank" rel="noopener"><b>婚恋数据溯源核查</b><span>—— 婚恋数据核查与防骗指南</span></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/putian-hospital-list/" target="_blank" rel="noopener"><b>莆田系医院名单查询</b><span>—— 公开数据整理的莆田系医院名单</span></a>
+  <a class="fl-card" href="https://dujeongil-galaxy.github.io/nanjing-223-highrise-fire/" target="_blank" rel="noopener"><b>南京 2·23 高层火灾复盘</b><span>—— 34 层高楼电动车火灾、烟囱效应与责任链</span></a>
+  <a class="fl-card" href="https://github.com/dujeongil-galaxy/baoli-nianjian-weiquan" target="_blank" rel="noopener"><b>车主年检维权指南</b><span>—— 暴力年检现场处置、证据固定与投诉渠道</span></a>
+  <a class="fl-card" href="https://github.com/dujeongil-galaxy/visa-mastercard-balance-ledger" target="_blank" rel="noopener"><b>Visa / Mastercard 多币种余额账本</b><span>—— 手动余额与记账，支持 CNY，不绑卡不联网</span></a>
+  <a class="fl-card" href="https://github.com/dujeongil-galaxy/android-daily-checkin-reminder" target="_blank" rel="noopener"><b>Android 每日打卡提醒</b><span>—— 应用打卡清单、今日待办、一键跳转与本地提醒</span></a>
+  </div>
+</section>
+<!-- FLN-CARDS:END -->
+</body>
+</html>
